@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Jogo da Memória</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    .tabuleiro {
+      display: grid;
+      grid-template-columns: repeat(4, 100px);
+      grid-gap: 10px;
+    }
+
+    .carta {
+      width: 100px;
+      height: 100px;
+      background-color: #1e90ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      color: white;
+      cursor: pointer;
+      border-radius: 10px;
+      user-select: none;
+    }
+
+    .carta.virada {
+      background-color: #ffffff;
+      color: #1e90ff;
+      pointer-events: none;
+    }
+
+    .carta.combinada {
+      background-color: #32cd32;
+      color: white;
+      pointer-events: none;
+    }
+
+    .mensagem {
+      margin-top: 20px;
+      font-size: 24px;
+      color: green;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Jogo da Memória</h1>
+  <div class="tabuleiro" id="tabuleiro"></div>
+  <div class="mensagem" id="mensagem">Você venceu! 🎉</div>
+
+  <script>
+    const emojis = ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼'];
+    const cartas = [...emojis, ...emojis]; // duplicar para pares
+    const tabuleiro = document.getElementById('tabuleiro');
+    const mensagem = document.getElementById('mensagem');
+    let cartasViradas = [];
+    let cartasCombinadas = 0;
+
+    // Embaralhar cartas
+    cartas.sort(() => 0.5 - Math.random());
+
+    // Criar as cartas no tabuleiro
+    cartas.forEach((emoji, index) => {
+      const carta = document.createElement('div');
+      carta.classList.add('carta');
+      carta.dataset.emoji = emoji;
+      carta.dataset.index = index;
+      carta.textContent = '';
+      tabuleiro.appendChild(carta);
+
+      carta.addEventListener('click', () => {
+        if (carta.classList.contains('virada') || cartasViradas.length === 2) return;
+
+        carta.textContent = emoji;
+        carta.classList.add('virada');
+        cartasViradas.push(carta);
+
+        if (cartasViradas.length === 2) {
+          const [c1, c2] = cartasViradas;
+
+          if (c1.dataset.emoji === c2.dataset.emoji) {
+            c1.classList.add('combinada');
+            c2.classList.add('combinada');
+            cartasCombinadas += 2;
+            cartasViradas = [];
+
+            if (cartasCombinadas === cartas.length) {
+              mensagem.style.display = 'block';
+            }
+          } else {
+            setTimeout(() => {
+              c1.textContent = '';
+              c2.textContent = '';
+              c1.classList.remove('virada');
+              c2.classList.remove('virada');
+              cartasViradas = [];
+            }, 1000);
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
